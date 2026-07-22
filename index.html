@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- SEO Meta Tags -->
+    <title>Jubayer Alam Likhon | Software Developer</title>
+    <meta name="description" content="Portfolio of Jubayer Alam Likhon (B1nturi) — passionate software developer specializing in DevOps, Android development, and full-stack web development." />
+    <meta name="keywords" content="Jubayer Alam Likhon, B1nturi, Software Developer, DevOps, Android, Web Development, Portfolio" />
+    <meta name="author" content="Jubayer Alam Likhon" />
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://b1nturi.github.io/portfolio/" />
+    <meta property="og:title" content="Jubayer Alam Likhon | Software Developer" />
+    <meta property="og:description" content="Passionate software developer specializing in DevOps, Android development, and full-stack web development." />
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/114001916?v=4" />
+    
+    <!-- Twitter Card -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="Jubayer Alam Likhon | Software Developer" />
+    <meta property="twitter:description" content="Passionate software developer specializing in DevOps, Android development, and full-stack web development." />
+    <meta property="twitter:image" content="https://avatars.githubusercontent.com/u/114001916?v=4" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" />
+    
+    <!-- Theme initialization (prevent flash) -->
+    <script>
+      const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
