@@ -1,166 +1,92 @@
 import { useEffect, useState } from 'react';
-import { Github, Mail, ChevronDown, Sparkles } from 'lucide-react';
-import type { GitHubUser } from '../../types';
-import { socialLinks } from '../../data';
+import { ArrowDownToLine, ArrowUpRight, Clock3, Github, MapPin } from 'lucide-react';
+import { CV_URL, portfolio } from '../../data/portfolio';
 
-interface HeroProps {
-  user: GitHubUser | null;
-  loading: boolean;
-}
-
-const TITLES = [
-  'Software Developer',
-  'DevOps Enthusiast',
-  'Android Developer',
-  'Full-Stack Builder',
-];
-
-export function Hero({ user, loading }: HeroProps) {
-  const [titleIndex, setTitleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState('');
-  const [typing, setTyping] = useState(true);
+function useDhakaTime() {
+  const [time, setTime] = useState(() => new Date());
 
   useEffect(() => {
-    const target = TITLES[titleIndex];
-    let i = typing ? displayed.length : displayed.length - 1;
+    const timer = window.setInterval(() => setTime(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-    const timer = setTimeout(() => {
-      if (typing) {
-        if (i < target.length) {
-          setDisplayed(target.slice(0, i + 1));
-        } else {
-          setTimeout(() => setTyping(false), 1800);
-        }
-      } else {
-        if (i >= 0) {
-          setDisplayed(target.slice(0, i));
-        } else {
-          setTitleIndex(idx => (idx + 1) % TITLES.length);
-          setTyping(true);
-        }
-      }
-    }, typing ? 80 : 45);
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: portfolio.timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(time);
+}
 
-    return () => clearTimeout(timer);
-  }, [displayed, typing, titleIndex]);
-
-  const scrollToProjects = () => {
-    document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' });
-  };
-  const scrollToContact = () => {
-    document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
-  };
+export function Hero() {
+  const clock = useDhakaTime();
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-surface-light dark:bg-surface-dark">
-      {/* Background grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(0,212,170,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,212,170,0.03)_1px,transparent_1px)] bg-[size:72px_72px] dark:opacity-100 opacity-40" />
+    <section id="home" aria-labelledby="hero-title" className="px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-36">
+      <div className="mx-auto grid max-w-6xl items-stretch gap-5 lg:grid-cols-[1.25fr_0.75fr]">
+        <div className="flex flex-col justify-center py-8 lg:py-12">
+          <div className="mb-7 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/5 px-3 py-1.5 font-mono text-[11px] text-emerald-600 dark:text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Open to opportunities · Dhaka, Bangladesh
+          </div>
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+            Software Engineer
+          </p>
+          <h1 id="hero-title" className="max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-slate-950 dark:text-white sm:text-6xl lg:text-7xl">
+            Building useful software, <span className="text-accent">end to end.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
+            {portfolio.bio}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#projects" className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface-dark transition hover:-translate-y-0.5 hover:bg-accent-light">
+              View Projects <ArrowUpRight size={16} />
+            </a>
+            <a href={CV_URL} download className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-accent hover:text-accent dark:border-white/15 dark:text-slate-100">
+              <ArrowDownToLine size={16} /> Download CV
+            </a>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {portfolio.availability.map(option => <span key={option}>{option}</span>)}
+          </div>
+        </div>
 
-      {/* Radial glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-20 flex flex-col lg:flex-row items-center gap-16">
-        {/* Text content */}
-        <div className="flex-1 text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/30 bg-accent/5 mb-8">
-            <Sparkles size={14} className="text-accent" />
-            <span className="text-sm font-mono text-accent">Available for opportunities</span>
+        <aside aria-label="Profile summary" className="bento-card flex flex-col justify-between p-6 sm:p-8">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="eyebrow">Local time</p>
+              <p className="mt-3 font-mono text-3xl tracking-tight text-slate-900 dark:text-white tabular-nums">{clock}</p>
+              <p className="mt-1 font-mono text-xs text-slate-500">UTC+6 · Dhaka</p>
+            </div>
+            <Clock3 size={18} className="text-accent" aria-hidden="true" />
           </div>
 
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl leading-tight text-surface-dark dark:text-white mb-4">
-            Hi, I'm{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-accent-light">
-              {loading ? 'Jubayer' : (user?.name?.split(' ')[0] ?? 'Jubayer')}
-            </span>
-          </h1>
+          <div className="my-8 border-t border-slate-200 dark:border-white/10" />
 
-          <div className="h-12 mb-6">
-            <p className="font-display text-xl sm:text-2xl font-semibold text-slate-600 dark:text-slate-300">
-              <span className="text-accent">&gt;</span>{' '}
-              <span>{displayed}</span>
-              <span className="inline-block w-0.5 h-6 bg-accent ml-1 animate-pulse" />
+          <div>
+            <p className="eyebrow">Based in</p>
+            <p className="mt-2 flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-100">
+              <MapPin size={15} className="text-accent" /> Dhaka, Bangladesh
             </p>
           </div>
 
-          <p className="font-body text-slate-600 dark:text-slate-400 text-lg max-w-xl mx-auto lg:mx-0 mb-10 leading-relaxed">
-            Passionate developer from Bangladesh 🇧🇩 diving deep into DevOps & Android development.
-            Always eager to learn, build, and explore new technologies.
-          </p>
+          <div className="mt-7">
+            <p className="eyebrow">Core stack</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {['TypeScript', 'React', 'Node.js', 'SQL'].map(skill => <span key={skill} className="tech-pill">{skill}</span>)}
+            </div>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-3 justify-center lg:justify-start">
-            <button
-              onClick={scrollToProjects}
-              className="px-6 py-3 rounded-xl bg-accent text-surface-dark font-display font-bold text-sm hover:bg-accent-dark transition-all hover:shadow-lg hover:shadow-accent/25 hover:-translate-y-0.5 active:translate-y-0"
-            >
-              View Projects
-            </button>
-            <button
-              onClick={scrollToContact}
-              className="px-6 py-3 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 font-display font-bold text-sm text-slate-700 dark:text-slate-300 hover:border-accent/50 hover:text-accent transition-all flex items-center gap-2"
-            >
-              <Mail size={16} />
-              Contact Me
-            </button>
-            <a
-              href={socialLinks.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-3 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 font-display font-bold text-sm text-slate-700 dark:text-slate-300 hover:border-accent/50 hover:text-accent transition-all flex items-center gap-2"
-            >
-              <Github size={16} />
-              GitHub
+          <div className="mt-8 flex gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
+            <a href={portfolio.links.github} target="_blank" rel="noopener noreferrer" aria-label="Open GitHub profile" className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-accent dark:text-slate-300">
+              <Github size={15} /> GitHub <ArrowUpRight size={12} />
+            </a>
+            <a href={portfolio.links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-accent dark:text-slate-300">
+              LinkedIn <ArrowUpRight size={12} />
             </a>
           </div>
-
-          {/* Stats row */}
-          {user && (
-            <div className="mt-12 flex items-center gap-8 justify-center lg:justify-start">
-              {[
-                { label: 'Repositories', value: user.public_repos },
-                { label: 'Followers', value: user.followers },
-                { label: 'Following', value: user.following },
-              ].map(stat => (
-                <div key={stat.label} className="text-center lg:text-left">
-                  <p className="font-display font-bold text-2xl text-surface-dark dark:text-white">{stat.value}</p>
-                  <p className="text-xs text-slate-500 font-body">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Avatar */}
-        <div className="relative flex-shrink-0">
-          <div className="w-64 h-64 lg:w-80 lg:h-80 relative">
-            {/* Spinning ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-dashed border-accent/30 animate-spin" style={{ animationDuration: '20s' }} />
-            <div className="absolute inset-4 rounded-full border border-accent/20" />
-
-            {/* Avatar */}
-            <div className="absolute inset-6 rounded-full overflow-hidden border-2 border-accent/40 shadow-2xl shadow-accent/20">
-              {loading ? (
-                <div className="w-full h-full bg-surface-light-3 dark:bg-surface-dark-3 animate-pulse" />
-              ) : (
-                <img
-                  src={user?.avatar_url ?? `https://avatars.githubusercontent.com/u/114001916?v=4`}
-                  alt="Jubayer Alam Likhon"
-                  className="w-full h-full object-cover"
-                />
-              )}
-            </div>
-
-            {/* Floating badge */}
-            <div className="absolute -bottom-2 -right-2 bg-white dark:bg-surface-dark-2 border border-surface-light-3 dark:border-surface-dark-3 rounded-2xl px-3 py-2 shadow-xl">
-              <p className="text-xs font-mono text-accent font-medium">26+ repos</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 animate-bounce opacity-60">
-        <span className="text-xs font-mono text-slate-500">scroll</span>
-        <ChevronDown size={16} className="text-slate-400" />
+        </aside>
       </div>
     </section>
   );

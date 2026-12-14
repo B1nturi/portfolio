@@ -1,159 +1,61 @@
 import { useState } from 'react';
-import { Mail, Github, Linkedin, Facebook, Instagram, Send, CheckCircle } from 'lucide-react';
-import { useScrollAnimation } from '../../hooks/useScrollAnimation';
-import { socialLinks } from '../../data';
+import { Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
+import { portfolio } from '../../data/portfolio';
 
 export function Contact() {
-  const { ref, isVisible } = useScrollAnimation();
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus('sending');
+  const copyEmail = async () => {
     try {
-      // Using Formspree — replace YOUR_FORM_ID with actual Formspree form ID
-      const res = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      if (res.ok) {
-        setStatus('sent');
-        setForm({ name: '', email: '', message: '' });
-      } else {
-        setStatus('error');
-      }
+      await navigator.clipboard.writeText(portfolio.email);
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2000);
     } catch {
-      setStatus('error');
+      setCopyState('error');
     }
   };
 
-  const CONTACT_LINKS = [
-    { href: `mailto:${socialLinks.email}`, icon: Mail, label: 'Email', value: socialLinks.email },
-    { href: socialLinks.github, icon: Github, label: 'GitHub', value: 'github.com/B1nturi' },
-    { href: socialLinks.linkedin, icon: Linkedin, label: 'LinkedIn', value: 'in/jubayerlikhon' },
-    { href: socialLinks.facebook, icon: Facebook, label: 'Facebook', value: 'JubayerLikhon.L' },
-  ];
-
   return (
-    <section id="contact" className="py-24 bg-surface-light-2 dark:bg-surface-dark-2">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div
-          ref={ref}
-          className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-        >
-          <div className="mb-16 text-center">
-            <p className="font-mono text-accent text-sm mb-3">// get in touch</p>
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-surface-dark dark:text-white mb-4">
-              Contact Me
-            </h2>
-            <p className="text-slate-500 font-body max-w-lg mx-auto">
-              Have a project idea, want to collaborate, or just say hi? My inbox is always open.
+    <section id="contact" aria-labelledby="contact-title" className="border-t border-slate-200/80 bg-slate-50/70 px-4 py-16 dark:border-white/5 dark:bg-white/[0.015] sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+          <div>
+            <p className="eyebrow">// contact</p>
+            <h2 id="contact-title" className="section-title mt-3">Let’s build something that matters.</h2>
+            <p className="mt-4 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-400">
+              Open to Software Engineer opportunities in Dhaka and remote teams. Reach out directly by email or connect with me online.
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-10">
-            {/* Links */}
-            <div className="space-y-4">
-              <h3 className="font-display font-bold text-surface-dark dark:text-white mb-5">Find me on</h3>
-              {CONTACT_LINKS.map(({ href, icon: Icon, label, value }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 bg-white dark:bg-surface-dark-3/40 hover:border-accent/40 hover:bg-accent/5 transition-all group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
-                    <Icon size={18} className="text-accent" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-display font-semibold text-surface-dark dark:text-white">{label}</p>
-                    <p className="text-xs font-mono text-slate-400">{value}</p>
-                  </div>
-                </a>
-              ))}
-
-              {/* Social icons row */}
-              <div className="flex gap-3 pt-2">
-                <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer"
-                  className="p-3 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 text-slate-500 hover:text-accent hover:border-accent/40 transition-all">
-                  <Instagram size={18} />
-                </a>
-              </div>
-            </div>
-
-            {/* Contact form */}
-            <div className="p-6 sm:p-8 rounded-2xl border border-surface-light-3 dark:border-surface-dark-3 bg-white dark:bg-surface-dark-2">
-              <h3 className="font-display font-bold text-surface-dark dark:text-white mb-6">Send a Message</h3>
-
-              {status === 'sent' ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center gap-4">
-                  <CheckCircle size={48} className="text-accent" />
-                  <p className="font-display font-bold text-xl text-surface-dark dark:text-white">Message Sent!</p>
-                  <p className="text-slate-500 font-body text-sm">I'll get back to you as soon as possible.</p>
-                  <button onClick={() => setStatus('idle')} className="text-accent text-sm hover:underline">Send another</button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <article className="bento-card flex flex-col justify-between p-5 sm:col-span-2 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent"><Mail size={18} /></span>
+                <div>
+                  <p className="eyebrow">Email</p>
+                  <a href={`mailto:${portfolio.email}`} className="mt-1 block text-sm font-semibold text-slate-900 hover:text-accent dark:text-white">{portfolio.email}</a>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5">Name</label>
-                    <input
-                      value={form.name}
-                      onChange={e => setForm({ ...form, name: e.target.value })}
-                      required
-                      placeholder="Your name"
-                      className="w-full px-4 py-2.5 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 bg-surface-light dark:bg-surface-dark-3 text-sm font-body text-surface-dark dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent/50 transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5">Email</label>
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={e => setForm({ ...form, email: e.target.value })}
-                      required
-                      placeholder="your@email.com"
-                      className="w-full px-4 py-2.5 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 bg-surface-light dark:bg-surface-dark-3 text-sm font-body text-surface-dark dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent/50 transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-slate-400 mb-1.5">Message</label>
-                    <textarea
-                      value={form.message}
-                      onChange={e => setForm({ ...form, message: e.target.value })}
-                      required
-                      rows={5}
-                      placeholder="Tell me about your project or just say hi…"
-                      className="w-full px-4 py-2.5 rounded-xl border border-surface-light-3 dark:border-surface-dark-3 bg-surface-light dark:bg-surface-dark-3 text-sm font-body text-surface-dark dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent/50 transition-colors resize-none"
-                    />
-                  </div>
-
-                  {status === 'error' && (
-                    <p className="text-red-500 text-xs font-mono">
-                      ⚠️ Failed to send. Set up Formspree or email me directly.
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={status === 'sending'}
-                    className="w-full py-3 rounded-xl bg-accent text-surface-dark font-display font-bold text-sm hover:bg-accent-dark transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-                  >
-                    <Send size={16} />
-                    {status === 'sending' ? 'Sending…' : 'Send Message'}
+              </div>
+              <div className="mt-4 sm:mt-0">
+                <div className="flex flex-wrap gap-2">
+                  <a href={`mailto:${portfolio.email}`} className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-surface-dark transition hover:bg-accent-light">Send email</a>
+                  <button type="button" onClick={copyEmail} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-accent hover:text-accent dark:border-white/15 dark:text-slate-200">
+                    {copyState === 'copied' ? <Check size={13} /> : <Copy size={13} />}
+                    {copyState === 'copied' ? 'Copied' : 'Copy email'}
                   </button>
-                  <p className="text-center text-xs text-slate-400 font-mono">
-                    // Replace YOUR_FORM_ID in Contact.tsx with a real{' '}
-                    <a href="https://formspree.io" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                      Formspree
-                    </a>{' '}
-                    ID
-                  </p>
-                </form>
-              )}
-            </div>
+                </div>
+                {copyState === 'error' && <p role="status" className="mt-2 text-xs text-rose-500">Clipboard access failed. Select and copy the email address above.</p>}
+              </div>
+            </article>
+
+            <a href={portfolio.links.linkedin} target="_blank" rel="noopener noreferrer" className="bento-card flex items-center justify-between p-5 transition hover:border-accent/50">
+              <span className="flex items-center gap-3"><Linkedin size={18} className="text-accent" /><span><span className="block text-xs text-slate-500">Connect on</span><span className="text-sm font-semibold text-slate-900 dark:text-white">LinkedIn</span></span></span>
+              <span aria-hidden="true" className="text-slate-400">↗</span>
+            </a>
+            <a href={portfolio.links.github} target="_blank" rel="noopener noreferrer" className="bento-card flex items-center justify-between p-5 transition hover:border-accent/50">
+              <span className="flex items-center gap-3"><Github size={18} className="text-accent" /><span><span className="block text-xs text-slate-500">Explore code on</span><span className="text-sm font-semibold text-slate-900 dark:text-white">GitHub</span></span></span>
+              <span aria-hidden="true" className="text-slate-400">↗</span>
+            </a>
           </div>
         </div>
       </div>

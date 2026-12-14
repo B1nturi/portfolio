@@ -8,9 +8,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Syne', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
-        body: ['DM Sans', 'sans-serif'],
+        body: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
       },
       colors: {
         accent: {
@@ -19,9 +19,9 @@ export default {
           light: '#55EFC4',
         },
         surface: {
-          dark: '#0A0F1E',
+          dark: '#0B0F19',
           'dark-2': '#111827',
-          'dark-3': '#1C2333',
+          'dark-3': '#1F2937',
           light: '#F8FAFC',
           'light-2': '#F1F5F9',
           'light-3': '#E2E8F0',
