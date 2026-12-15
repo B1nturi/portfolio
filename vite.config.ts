@@ -1,3 +1,4 @@
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { portfolio } from './src/data/portfolio'
@@ -69,8 +70,9 @@ function siteMeta(): Plugin {
 export default defineConfig({
   plugins: [react(), siteMeta()],
   base: '/portfolio/', // Change to your repo name e.g. '/your-repo-name/'
-  build: {
-    // three.js is loaded lazily in its own chunk, which is expected to be large.
-    chunkSizeWarningLimit: 900,
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
   },
 })

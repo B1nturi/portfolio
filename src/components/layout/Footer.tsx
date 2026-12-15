@@ -1,4 +1,5 @@
 import { ArrowUp } from 'lucide-react';
+import { content } from '../../data/content';
 import { portfolio } from '../../data/portfolio';
 
 export function Footer() {
@@ -19,9 +20,9 @@ export function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-slate-200 py-6 dark:border-white/10 sm:flex-row">
-        <p className="font-mono text-[10px] text-slate-500">© {new Date().getFullYear()} {portfolio.name}</p>
-        <a href="#home" className="group inline-flex items-center gap-1.5 font-mono text-[10px] text-slate-500 transition hover:text-accent">
-          Back to top <ArrowUp size={12} className="transition-transform group-hover:-translate-y-0.5" />
+        <p className="font-mono text-[11px] text-slate-500">© {new Date().getFullYear()} {portfolio.name}</p>
+        <a href="#home" className="group inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500 transition hover:text-accent">
+          {content.footer.backToTop} <ArrowUp size={12} className="transition-transform group-hover:-translate-y-0.5" />
         </a>
       </div>
     </footer>

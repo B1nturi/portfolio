@@ -15,6 +15,10 @@ export interface ProjectContent {
   solution: string;
   highlights: string[];
   technologies: string[];
+  /** Optional live deployment URL shown alongside the GitHub source link. */
+  liveUrl?: string;
+  /** Optional preview image path in public/ (e.g. 'projects/finlog.png') or an external URL. */
+  image?: string;
 }
 
 export const projects: ProjectContent[] = [

@@ -15,8 +15,8 @@ export interface PortfolioProfile {
   timezone: string;
   availability: string[];
   email: string;
-  /** Path to your CV. Put the file in public/ (public/resume.pdf is served at /portfolio/resume.pdf). */
-  cvUrl: string;
+  /** Path to your CV in public/ (e.g. 'resume.pdf') or an external URL. Leave empty to hide CV buttons. */
+  cvUrl?: string;
   bio: string;
   about: string;
   links: {
@@ -55,7 +55,8 @@ export const portfolio: PortfolioProfile = {
   timezone: 'Asia/Dhaka',
   availability: ['On-site', 'Hybrid', 'Remote'],
   email: 'likhon.929@gmail.com',
-  cvUrl: '/portfolio/resume.pdf',
+  // Add public/resume.pdf and set this to 'resume.pdf' (or an external URL) to show the Download CV button.
+  cvUrl: '',
   bio: 'I build dependable software across web, mobile, and backend systems, with a focus on practical solutions and thoughtful engineering.',
   about:
     'Software Engineer and Computer Science student at BRAC University. I enjoy taking a problem from its first requirements through implementation, data modeling, and deployment. My project work spans full-stack applications, Android, and software systems.',

@@ -18,8 +18,9 @@ export function Experience() {
                   <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h3>
                   <p className="mt-1 text-xs text-slate-500">{item.organization} · {item.location}</p>
                 </div>
-                <span className="font-mono text-[10px] text-slate-500">{item.period}</span>
+                <span className="font-mono text-[11px] text-slate-500">{item.period}</span>
               </div>
+              <p className="eyebrow mt-4">{content.experience.highlightsLabel}</p>
               <ul className="mt-4 space-y-2">
                 {item.highlights.map(highlight => (
                   <li key={highlight} className="flex gap-2 text-xs leading-5 text-slate-600 dark:text-slate-400">

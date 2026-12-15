@@ -12,8 +12,8 @@ export const site = {
   /** Shorter description used when the link is shared on social media. */
   shareDescription: `${portfolio.role} in ${portfolio.location}, building practical web, mobile, and backend software. Open to on-site, hybrid, and remote roles.`,
   keywords: [portfolio.name, portfolio.username, portfolio.role, 'Dhaka', 'Bangladesh', 'TypeScript', 'React', 'Node.js', 'portfolio'],
-  /** Image shown in link previews. A 1200×630 image works best. */
-  image: 'https://avatars.githubusercontent.com/u/114001916?v=4',
+  /** Image shown in link previews (1200×630 in public/og-image.png). */
+  image: 'https://b1nturi.github.io/portfolio/og-image.png',
   /** Two-letter country code for search engines. */
   country: 'BD',
   /** Browser UI colour on mobile. */

@@ -19,6 +19,8 @@ export function Magnetic({ children, strength = 0.3, radius = 70 }: MagneticProp
     if (!enabled || !element) return;
 
     let frame = 0;
+    let listening = false;
+
     const onMove = (event: PointerEvent) => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -30,11 +32,32 @@ export function Magnetic({ children, strength = 0.3, radius = 70 }: MagneticProp
       });
     };
 
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => {
+    const start = () => {
+      if (listening) return;
+      listening = true;
+      window.addEventListener('pointermove', onMove, { passive: true });
+    };
+
+    const stop = () => {
+      if (!listening) return;
+      listening = false;
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove);
       element.style.transform = '';
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) start();
+        else stop();
+      },
+      { rootMargin: `${radius}px` },
+    );
+
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      stop();
     };
   }, [enabled, radius, strength]);
 

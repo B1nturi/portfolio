@@ -8,14 +8,14 @@ import { Reveal } from '../motion/Reveal';
 import { TiltCard } from '../motion/TiltCard';
 
 function formatUpdatedAt(value: string | null) {
-  if (!value) return 'Date unavailable';
+  if (!value) return content.projects.dateUnavailable;
   return new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
 }
 
 export function Projects() {
-  const [category, setCategory] = useState('All');
-  const categories = useMemo(() => ['All', ...new Set(projects.map(project => project.category))], []);
-  const visibleProjects = category === 'All' ? projects : projects.filter(project => project.category === category);
+  const [category, setCategory] = useState(content.projects.allCategory);
+  const categories = useMemo(() => [content.projects.allCategory, ...new Set(projects.map(project => project.category))], []);
+  const visibleProjects = category === content.projects.allCategory ? projects : projects.filter(project => project.category === category);
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="border-y border-slate-200/80 bg-slate-50/60 px-4 py-16 backdrop-blur-[2px] dark:border-white/5 dark:bg-white/[0.012] sm:px-6 sm:py-24">
@@ -33,7 +33,7 @@ export function Projects() {
                 key={option}
                 onClick={() => setCategory(option)}
                 aria-pressed={category === option}
-                className={`relative rounded-full border px-3 py-1.5 font-mono text-[10px] transition ${category === option ? 'border-accent text-surface-dark' : 'border-slate-300 text-slate-600 hover:border-accent hover:text-accent dark:border-white/15 dark:text-slate-300'}`}
+                className={`relative rounded-full border px-3 py-1.5 font-mono text-[11px] transition ${category === option ? 'border-accent text-surface-dark' : 'border-slate-300 text-slate-600 hover:border-accent hover:text-accent dark:border-white/15 dark:text-slate-300'}`}
               >
                 {category === option && (
                   <motion.span layoutId="filter-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} className="absolute inset-0 rounded-full bg-accent" />
@@ -50,32 +50,45 @@ export function Projects() {
               <motion.div
                 key={project.repo}
                 layout
-                initial={{ opacity: 0, y: 40, rotateX: -12 }}
-                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                className={index === 0 ? 'md:col-span-2' : undefined}
+                initial={{ opacity: 0, y: 24, rotateX: -8 }}
+                animate={{ opacity: 1, y: 0, rotateX: 0 }}
                 exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
-                viewport={{ once: true, margin: '0px 0px -60px 0px' }}
-                transition={{ duration: 0.8, ease: EASE, delay: (index % 2) * 0.1 }}
+                transition={{ duration: 0.5, ease: EASE, delay: (index % 2) * 0.06 }}
                 style={{ transformPerspective: 1000 }}
               >
-                <TiltCard className="bento-card spotlight flex h-full flex-col p-5 sm:p-7">
+                <TiltCard className={`bento-card spotlight flex h-full flex-col p-5 sm:p-7 ${index === 0 ? 'border-accent/25 bg-gradient-to-br from-accent/[0.045] via-white/80 to-[#7F77DD]/[0.06] dark:via-white/[0.025]' : ''}`}>
                   <article className="preserve-3d flex h-full flex-col">
                     <div className="preserve-3d flex items-start justify-between gap-4">
                       <div className="depth-2">
-                        <p className="eyebrow">{project.number} / {project.category}</p>
-                        <h3 className="mt-3 font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">{project.title}</h3>
+                        <p className="eyebrow"><span className="text-accent">{project.number}</span> / {project.category}</p>
+                        <h3 className="mt-3 font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-2xl">{project.title}</h3>
                       </div>
-                      <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} source on GitHub`} className="depth-3 relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-accent hover:text-accent dark:border-white/15 dark:bg-surface-dark/60 dark:text-slate-200">
-                        GitHub Source <ArrowUpRight size={14} />
-                      </a>
+                      <div className="depth-3 relative z-10 flex shrink-0 flex-wrap items-center justify-end gap-2">
+                        {project.liveUrl && (
+                          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} live demo`} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-surface-dark transition hover:bg-accent-light">
+                            {content.projects.liveLabel} <ArrowUpRight size={14} />
+                          </a>
+                        )}
+                        <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} source on GitHub`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-accent hover:text-accent dark:border-white/15 dark:bg-surface-dark/60 dark:text-slate-200">
+                          {content.projects.sourceLabel} <ArrowUpRight size={14} />
+                        </a>
+                      </div>
                     </div>
+
+                    {project.imageUrl && (
+                      <div className="depth-1 mt-5 overflow-hidden rounded-xl border border-slate-200/80 dark:border-white/10">
+                        <img src={project.imageUrl} alt={`${project.title} preview`} loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                      </div>
+                    )}
 
                     <div className="depth-1 mt-6 grid gap-4 sm:grid-cols-2">
                       <div>
-                        <p className="eyebrow">Problem</p>
+                        <p className="eyebrow">{content.projects.problemLabel}</p>
                         <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-400">{project.problem}</p>
                       </div>
                       <div>
-                        <p className="eyebrow">Solution</p>
+                        <p className="eyebrow">{content.projects.solutionLabel}</p>
                         <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-400">{project.solution}</p>
                       </div>
                     </div>
@@ -89,13 +102,12 @@ export function Projects() {
                     </ul>
 
                     <div className="depth-2 mt-5 flex flex-wrap gap-2">
-                      {project.technologies.map(technology => <span key={technology} className="tech-pill">{technology}</span>)}
-                      {project.topics.map(topic => <span key={topic} className="tech-pill">{topic}</span>)}
+                      {project.tags.map(tag => <span key={tag} className="tech-pill">{tag}</span>)}
                     </div>
 
-                    <div className="mt-auto flex flex-wrap items-center gap-4 border-t border-slate-200 pt-4 font-mono text-[10px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    <div className="mt-auto flex flex-wrap items-center gap-4 border-t border-slate-200 pt-4 font-mono text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
                       {project.language && <span>{project.language}</span>}
-                      <span className="ml-auto inline-flex items-center gap-1"><CalendarDays size={12} /> Updated {formatUpdatedAt(project.updatedAt)}</span>
+                      <span className="ml-auto inline-flex items-center gap-1"><CalendarDays size={12} /> {content.projects.updatedLabel} {formatUpdatedAt(project.updatedAt)}</span>
                     </div>
                   </article>
                 </TiltCard>

@@ -20,6 +20,12 @@
   ::selection {
     @apply bg-accent/25 text-slate-950;
   }
+
+  a,
+  button,
+  [tabindex] {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-light dark:focus-visible:ring-offset-surface-dark;
+  }
 }
 
 @layer components {
@@ -28,7 +34,7 @@
   }
 
   .eyebrow {
-    @apply font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400;
+    @apply font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400;
   }
 
   .section-title {
@@ -36,7 +42,7 @@
   }
 
   .tech-pill {
-    @apply inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[9px] text-slate-600 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-300;
+    @apply inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-300;
   }
 
   /* ---------- Spotlight bento ---------- */
@@ -54,6 +60,39 @@
     background-image:
       linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
       linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  }
+
+  .hero-ambient {
+    @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden;
+    background:
+      radial-gradient(ellipse at 82% 44%, rgb(0 212 170 / 0.11), transparent 38%),
+      radial-gradient(ellipse at 12% 72%, rgb(127 119 221 / 0.08), transparent 34%);
+  }
+  .hero-ambient::before {
+    content: '';
+    @apply absolute inset-0;
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 75% 72% at 75% 43%, #000 10%, transparent 100%);
+  }
+  .dark .hero-ambient::before {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  }
+  .hero-orbit {
+    @apply absolute rounded-[50%] border border-accent/15;
+    transform: rotate(-24deg);
+  }
+  .hero-orbit-one {
+    @apply -right-36 top-[18%] h-72 w-[34rem];
+    animation: orbit-drift 18s ease-in-out infinite alternate;
+  }
+  .hero-orbit-two {
+    @apply right-[8%] top-[35%] h-44 w-72 border-dashed border-[#7F77DD]/20;
+    animation: orbit-drift 24s ease-in-out infinite alternate-reverse;
   }
 
   /* Border and inner glow that follow the cursor. PointerLayer sets --mx / --my on each card. */
@@ -120,22 +159,6 @@
     transition: opacity 0.3s, width 0.2s, height 0.2s;
   }
 
-  /* ---------- Flip card ---------- */
-
-  .flip-card { perspective: 1200px; }
-  .flip-inner {
-    @apply relative h-full w-full;
-    transform-style: preserve-3d;
-    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
-  .flip-face {
-    @apply absolute inset-0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-  .flip-back { transform: rotateY(180deg); }
-
   /* ---------- Footer wave ---------- */
 
   .wave-letter {
@@ -149,8 +172,12 @@
   0%, 60%, 100% { transform: translateZ(0) rotateX(0); color: inherit; }
   30% { transform: translateZ(60px) rotateX(28deg); color: #00d4aa; }
 }
+@keyframes orbit-drift {
+  from { transform: rotate(-24deg) translate3d(0, -8px, 0); }
+  to { transform: rotate(-18deg) translate3d(0, 10px, 0); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .wave-letter, .flip-inner, .tilt-card { animation: none !important; transition: none !important; }
+  .wave-letter, .tilt-card, .hero-orbit { animation: none !important; transition: none !important; }
 }

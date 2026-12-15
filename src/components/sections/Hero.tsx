@@ -1,14 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDownToLine, ArrowUpRight, Github, Linkedin, MapPin } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpRight, Clock3, Github, Linkedin, MapPin } from 'lucide-react';
 import { content } from '../../data/content';
 import { portfolio } from '../../data/portfolio';
+import { resolveAssetUrl } from '../../lib/assets';
 import { EASE, usePrefersReducedMotion } from '../../lib/motion';
 import { Magnetic } from '../motion/Magnetic';
-import { SceneBoundary } from '../three/SceneBoundary';
 
-// three.js is large, so the scene loads in its own chunk after the text is already on screen.
-const ParticleSphere = lazy(() => import('../three/ParticleSphere'));
+const cvHref = resolveAssetUrl(portfolio.cvUrl);
 
 const clockFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: portfolio.timezone,
@@ -18,7 +17,6 @@ const clockFormat = new Intl.DateTimeFormat('en-GB', {
   hour12: false,
 });
 
-// Kept in its own component so the per-second tick re-renders only the clock, not the whole hero.
 function LocalClock() {
   const [time, setTime] = useState(() => new Date());
 
@@ -30,151 +28,166 @@ function LocalClock() {
   return <span className="tabular-nums">{clockFormat.format(time)}</span>;
 }
 
-// The time zone's offset, e.g. "UTC+6", worked out from portfolio.timezone so it can't drift out of sync.
-const utcOffset = (
-  new Intl.DateTimeFormat('en-US', { timeZone: portfolio.timezone, timeZoneName: 'shortOffset' })
-    .formatToParts(new Date())
-    .find(part => part.type === 'timeZoneName')?.value ?? ''
-).replace('GMT', 'UTC');
-
-// Split the headline into words so each one can flip up on its own.
-const toWords = (text: string, accent: boolean) => text.split(/\s+/).filter(Boolean).map(word => ({ text: word, accent }));
-const headline = [...toWords(content.hero.headline.lead, false), ...toWords(content.hero.headline.accent, true)];
-
-const container = { hidden: {}, shown: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } };
 const word = {
-  hidden: { opacity: 0, y: '0.55em', rotateX: -85 },
-  shown: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.9, ease: EASE } },
+  hidden: { opacity: 0, y: '0.45em', rotateX: -45 },
+  shown: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.8, ease: EASE } },
 };
-const fadeUp = (delay: number) => ({
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.8, ease: EASE, delay },
-});
 
-const SphereFallback = () => (
-  <div aria-hidden="true" className="absolute inset-[14%] rounded-full border border-accent/20 bg-[radial-gradient(circle,rgb(0_212_170/0.12),transparent_65%)]" />
-);
+const headline = [...content.hero.headline.lead.split(/\s+/), ...content.hero.headline.accent.split(/\s+/)];
+const focusTechnologies = portfolio.stack[0].technologies.slice(0, 4);
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [inView, setInView] = useState(true);
-  // Start loading the 3D scene only after the headline animation has played, so parsing three.js
-  // doesn't hold up the intro on slower phones.
-  const [loadScene, setLoadScene] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoadScene(true), 1300);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
-  const sphereY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 140]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -60]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduced ? 1 : 0]);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 70]);
 
   return (
-    <section ref={sectionRef} id="home" aria-labelledby="hero-title" className="relative overflow-hidden px-4 pb-16 pt-28 sm:px-6 lg:min-h-[100svh] lg:pb-24 lg:pt-32">
-      <div className="mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-        <motion.div style={{ y: textY, opacity: textOpacity }} className="relative z-10 py-6 lg:py-12">
-          <motion.div {...fadeUp(0)} className="mb-7 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/5 px-3 py-1.5 font-mono text-[11px] text-emerald-600 backdrop-blur dark:text-emerald-300">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+    <section
+      ref={sectionRef}
+      id="home"
+      aria-labelledby="hero-title"
+      className="hero-section relative isolate overflow-hidden px-4 pb-20 pt-32 sm:px-6 sm:pb-24 sm:pt-36 lg:min-h-[92svh] lg:pt-40"
+    >
+      <div aria-hidden="true" className="hero-ambient">
+        <span className="hero-orbit hero-orbit-one" />
+        <span className="hero-orbit hero-orbit-two" />
+      </div>
+
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: EASE }}
+          className="relative z-10"
+        >
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/[0.07] px-3 py-1.5 font-mono text-[11px] text-accent">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
             {content.hero.badge}
-          </motion.div>
+          </div>
 
-          <motion.p {...fadeUp(0.05)} className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-            {portfolio.role}
-          </motion.p>
+          <p className="mb-4 font-mono text-xs uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
+            {portfolio.role} <span className="text-accent">//</span> {portfolio.location}
+          </p>
 
           <motion.h1
             id="hero-title"
-            variants={container}
+            aria-label={`${content.hero.headline.lead} ${content.hero.headline.accent}`}
             initial="hidden"
             animate="shown"
             style={{ perspective: 800 }}
-            className="max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-slate-950 dark:text-white sm:text-6xl lg:text-7xl"
+            className="max-w-4xl font-display text-[2.8rem] font-semibold leading-[1.02] tracking-[-0.06em] text-slate-950 dark:text-white sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
           >
-            {headline.map(({ text, accent }, index) => (
+            {headline.map((text, index) => (
               <motion.span
                 key={`${text}-${index}`}
+                aria-hidden="true"
                 variants={word}
                 style={{ transformOrigin: '50% 100%' }}
-                className={`inline-block ${accent ? 'text-accent' : ''}`}
+                className={`inline-block ${index >= content.hero.headline.lead.split(/\s+/).length ? 'text-accent' : ''}`}
               >
-                {text}
-                {index < headline.length - 1 && ' '}
+                {text}{index < headline.length - 1 && '\u00a0'}
               </motion.span>
             ))}
           </motion.h1>
 
-          <motion.p {...fadeUp(0.75)} className="mt-6 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
+          <p className="mt-7 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg sm:leading-8">
             {portfolio.bio}
-          </motion.p>
+          </p>
 
-          <motion.div {...fadeUp(0.9)} className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Magnetic>
-              <a href="#projects" className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface-dark shadow-[0_0_40px_-8px_rgb(0_212_170/0.6)] transition hover:bg-accent-light">
-                View Projects <ArrowUpRight size={16} />
+              <a href="#projects" className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-surface-dark shadow-[0_12px_36px_-14px_rgb(0_212_170/0.8)] transition hover:-translate-y-0.5 hover:bg-accent-light">
+                {content.hero.actions.projects} <ArrowUpRight size={16} />
               </a>
             </Magnetic>
-            <Magnetic>
-              <a href={portfolio.cvUrl} download className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white/60 px-5 py-3 text-sm font-semibold text-slate-800 backdrop-blur transition hover:border-accent hover:text-accent dark:border-white/15 dark:bg-white/[0.03] dark:text-slate-100">
-                <ArrowDownToLine size={16} /> Download CV
-              </a>
-            </Magnetic>
-            <div className="ml-1 flex items-center gap-1">
-              <a href={portfolio.links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="rounded-lg p-2.5 text-slate-500 transition hover:text-accent dark:text-slate-400">
+            {cvHref && (
+              <Magnetic>
+                <a href={cvHref} download className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/70 px-5 py-3.5 text-sm font-semibold text-slate-800 backdrop-blur transition hover:-translate-y-0.5 hover:border-accent hover:text-accent dark:border-white/15 dark:bg-white/[0.03] dark:text-slate-100">
+                  <ArrowDownToLine size={16} /> {content.hero.actions.cv}
+                </a>
+              </Magnetic>
+            )}
+            <div className="flex items-center gap-1">
+              <a href={portfolio.links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="rounded-xl p-3 text-slate-500 transition hover:bg-white/5 hover:text-accent dark:text-slate-400">
                 <Github size={18} />
               </a>
-              <a href={portfolio.links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="rounded-lg p-2.5 text-slate-500 transition hover:text-accent dark:text-slate-400">
+              <a href={portfolio.links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="rounded-xl p-3 text-slate-500 transition hover:bg-white/5 hover:text-accent dark:text-slate-400">
                 <Linkedin size={18} />
               </a>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div {...fadeUp(1)} className="mt-8 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {portfolio.availability.map(option => <span key={option}>{option}</span>)}
-          </motion.div>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {portfolio.availability.map(option => (
+              <span key={option} className="rounded-full border border-slate-200 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                {option}
+              </span>
+            ))}
+          </div>
         </motion.div>
 
         <motion.div
-          style={{ y: sphereY }}
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.4, ease: EASE, delay: 0.3 }}
-          className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[460px] lg:max-w-[580px]"
+          style={{ y: visualY }}
+          initial={{ opacity: 0, scale: 0.96, rotate: 1 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ duration: 1, ease: EASE, delay: 0.15 }}
+          className="relative mx-auto w-full max-w-[560px]"
         >
-          <SceneBoundary fallback={<SphereFallback />}>
-            <Suspense fallback={<SphereFallback />}>
-              {loadScene ? (
-                <motion.div className="absolute inset-0" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: EASE }}>
-                  <ParticleSphere active={inView} reduced={reduced} />
-                </motion.div>
-              ) : (
-                <SphereFallback />
-              )}
-            </Suspense>
-          </SceneBoundary>
+          <div className="terminal-card spotlight relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 p-1.5 shadow-2xl shadow-slate-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#101722]/90 dark:shadow-black/40">
+            <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 dark:border-white/10 sm:px-5">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                <span className="ml-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">{content.hero.panel.fileName}</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-600 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {content.hero.panel.status}
+              </span>
+            </div>
 
-          <div className="absolute bottom-[6%] left-0 rounded-xl border border-slate-200/80 bg-white/70 px-4 py-3 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] sm:left-[4%]">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-800 dark:text-slate-100">
-              <MapPin size={13} className="text-accent" /> {portfolio.location}
-            </p>
-            <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-              <LocalClock /> · {utcOffset}
-            </p>
+            <div className="grid gap-6 p-5 sm:grid-cols-[1fr_auto] sm:p-7">
+              <div className="font-mono text-[12px] leading-7 sm:text-[13px]">
+                <p className="text-slate-400"><span className="text-[#b48ead]">export const</span> {content.hero.panel.identityLabel} = {'{'}</p>
+                <p className="pl-5 text-slate-500"><span className="text-[#81a1c1]">{content.hero.panel.nameLabel}</span>: <span className="text-emerald-600 dark:text-[#a3be8c]">'{portfolio.name}'</span>,</p>
+                <p className="pl-5 text-slate-500"><span className="text-[#81a1c1]">{content.hero.panel.roleLabel}</span>: <span className="text-emerald-600 dark:text-[#a3be8c]">'{portfolio.role}'</span>,</p>
+                <p className="pl-5 text-slate-500"><span className="text-[#81a1c1]">{content.hero.panel.locationLabel}</span>: <span className="text-emerald-600 dark:text-[#a3be8c]">'{portfolio.location}'</span>,</p>
+                <p className="pl-5 text-slate-500"><span className="text-[#81a1c1]">{content.hero.panel.focusLabel}</span>: [</p>
+                {focusTechnologies.map(technology => (
+                  <p key={technology} className="pl-10 text-emerald-600 dark:text-[#a3be8c]">'{technology}',</p>
+                ))}
+                <p className="pl-5 text-slate-500">],</p>
+                <p className="text-slate-400">{'}'}</p>
+              </div>
+
+              <div className="flex items-end sm:justify-end">
+                <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-accent/20 bg-accent/[0.04] sm:h-28 sm:w-28">
+                  <span className="absolute inset-2 rounded-full border border-dashed border-accent/30" />
+                  <span className="absolute h-2 w-2 -translate-y-11 rounded-full bg-accent shadow-[0_0_16px_rgb(0_212_170/0.9)] sm:-translate-y-[3.25rem]" />
+                  <span className="font-display text-xl font-bold tracking-tight text-slate-800 dark:text-white">{portfolio.username}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 border-t border-slate-200/80 px-5 py-4 dark:border-white/10 sm:grid-cols-2 sm:px-7">
+              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <MapPin size={14} className="shrink-0 text-accent" /> {portfolio.location}
+              </div>
+              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 sm:justify-end">
+                <Clock3 size={14} className="shrink-0 text-accent" />
+                <span className="font-mono"><LocalClock /> · {content.hero.panel.localTimeLabel}</span>
+              </div>
+            </div>
+          </div>
+
+          <div aria-hidden="true" className="absolute -bottom-5 -right-4 -z-10 h-24 w-36 rounded-full bg-accent/25 blur-3xl" />
+          <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-end">
+            {focusTechnologies.map(technology => <span key={technology} className="tech-pill">{technology}</span>)}
           </div>
         </motion.div>
       </div>

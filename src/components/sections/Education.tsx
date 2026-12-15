@@ -18,9 +18,10 @@ export function Education() {
                   <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-white">{item.qualification}</h3>
                   <p className="mt-1 text-xs text-slate-500">{item.institution} · {item.location}</p>
                 </div>
-                <span className="font-mono text-[10px] text-slate-500">{item.period}</span>
+                <span className="font-mono text-[11px] text-slate-500">{item.period}</span>
               </div>
               <p className="mt-4 text-xs leading-5 text-slate-600 dark:text-slate-400">{item.summary}</p>
+              <p className="eyebrow mt-4">{content.education.courseworkLabel}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {item.coursework.map(course => <span key={course} className="tech-pill">{course}</span>)}
               </div>
