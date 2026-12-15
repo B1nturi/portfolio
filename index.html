@@ -3,74 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B0F19" />
-    <title>Jubayer Alam Likhon — Software Engineer | Dhaka, Bangladesh</title>
-    <meta name="description" content="Portfolio of Jubayer Alam Likhon (B1nturi), a Software Engineer in Dhaka, Bangladesh, open to on-site, hybrid, and remote opportunities." />
-    <meta name="keywords" content="Jubayer Alam Likhon, B1nturi, Software Engineer, Dhaka, Bangladesh, TypeScript, React, Node.js, portfolio" />
-    <meta name="author" content="Jubayer Alam Likhon" />
-    <link rel="canonical" href="https://b1nturi.github.io/portfolio/" />
+    <!-- Title, description, link-preview and structured-data tags are added from src/data/site.ts by vite.config.ts. -->
+    <title></title>
     <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://b1nturi.github.io/portfolio/" />
-    <meta property="og:title" content="Jubayer Alam Likhon — Software Engineer | Dhaka, Bangladesh" />
-    <meta property="og:description" content="Software Engineer in Dhaka, Bangladesh, building practical web, mobile, and backend software. Open to on-site, hybrid, and remote roles." />
-    <meta property="og:image" content="https://avatars.githubusercontent.com/u/114001916?v=4" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Jubayer Alam Likhon — Software Engineer | Dhaka, Bangladesh" />
-    <meta name="twitter:description" content="Software Engineer in Dhaka, Bangladesh, building practical web, mobile, and backend software." />
-    <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/114001916?v=4" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Person",
-            "name": "Jubayer Alam Likhon",
-            "alternateName": "B1nturi",
-            "jobTitle": "Software Engineer",
-            "email": "likhon.929@gmail.com",
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Dhaka",
-              "addressCountry": "BD"
-            },
-            "url": "https://b1nturi.github.io/portfolio/",
-            "sameAs": [
-              "https://github.com/B1nturi",
-              "https://www.linkedin.com/in/jubayerlikhon/"
-            ],
-            "knowsAbout": [
-              "TypeScript",
-              "JavaScript",
-              "React",
-              "Node.js",
-              "Express",
-              "SQL",
-              "Java",
-              "Python",
-              "Software Engineering"
-            ]
-          },
-          {
-            "@type": "WebSite",
-            "name": "Jubayer Alam Likhon — Software Engineer",
-            "url": "https://b1nturi.github.io/portfolio/",
-            "inLanguage": "en"
-          }
-        ]
-      }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <script>
       try {
         const savedTheme = localStorage.getItem('theme');
-        document.documentElement.classList.toggle('dark', savedTheme !== 'light');
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : prefersLight ? 'light' : 'dark';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
       } catch {
         document.documentElement.classList.add('dark');
       }

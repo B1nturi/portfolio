@@ -1,11 +1,22 @@
+/**
+ * Facts about you: identity, links, stack, experience and education.
+ * Page text (headings, nav, hero headline) lives in content.ts; projects in projects.ts; search/link-preview tags in site.ts.
+ */
+
 export interface PortfolioProfile {
   name: string;
   username: string;
+  /** Short name shown as the logo in the navbar. */
+  logo: string;
+  /** Large name shown in the footer. */
+  signature: string;
   role: string;
   location: string;
   timezone: string;
   availability: string[];
   email: string;
+  /** Path to your CV. Put the file in public/ (public/resume.pdf is served at /portfolio/resume.pdf). */
+  cvUrl: string;
   bio: string;
   about: string;
   links: {
@@ -37,11 +48,14 @@ export interface PortfolioProfile {
 export const portfolio: PortfolioProfile = {
   name: 'Jubayer Alam Likhon',
   username: 'B1nturi',
+  logo: 'JUBAYER',
+  signature: 'LIKHON',
   role: 'Software Engineer',
   location: 'Dhaka, Bangladesh',
   timezone: 'Asia/Dhaka',
   availability: ['On-site', 'Hybrid', 'Remote'],
   email: 'likhon.929@gmail.com',
+  cvUrl: '/portfolio/resume.pdf',
   bio: 'I build dependable software across web, mobile, and backend systems, with a focus on practical solutions and thoughtful engineering.',
   about:
     'Software Engineer and Computer Science student at BRAC University. I enjoy taking a problem from its first requirements through implementation, data modeling, and deployment. My project work spans full-stack applications, Android, and software systems.',
@@ -89,5 +103,3 @@ export const portfolio: PortfolioProfile = {
     },
   ],
 };
-
-export const CV_URL = '/portfolio/resume.pdf';

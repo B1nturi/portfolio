@@ -13,7 +13,8 @@
   }
 
   body {
-    @apply antialiased font-body;
+    /* The page colour lives on body (not the app wrapper) so the fixed grid and cursor glow layers can sit behind the content. */
+    @apply bg-surface-light font-body text-slate-900 antialiased transition-colors duration-300 dark:bg-surface-dark dark:text-slate-100;
   }
 
   ::selection {
@@ -37,4 +38,119 @@
   .tech-pill {
     @apply inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[9px] text-slate-600 dark:border-white/10 dark:bg-white/[0.035] dark:text-slate-300;
   }
+
+  /* ---------- Spotlight bento ---------- */
+
+  /* Faint grid behind the whole site, fading out towards the bottom of the screen. */
+  .site-grid {
+    @apply pointer-events-none fixed inset-0 -z-10;
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .dark .site-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  }
+
+  /* Border and inner glow that follow the cursor. PointerLayer sets --mx / --my on each card. */
+  .spotlight::before,
+  .spotlight::after {
+    content: '';
+    @apply pointer-events-none absolute rounded-[inherit] opacity-0 transition-opacity duration-300;
+  }
+  .spotlight::before {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(0 212 170 / 0.75), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .spotlight { isolation: isolate; }
+  .spotlight::after {
+    inset: 0;
+    z-index: -1; /* the tint sits behind the card's text */
+    background: radial-gradient(320px circle at var(--mx, -999px) var(--my, -999px), rgb(0 212 170 / 0.07), transparent 65%);
+  }
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    @apply opacity-100;
+  }
+
+  /* ---------- 3D tilt cards ---------- */
+
+  .tilt-card {
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
+  }
+  .tilt-card.is-tilting {
+    transition: transform 0.12s linear;
+  }
+  .tilt-card .depth-1,
+  .tilt-card .depth-2,
+  .tilt-card .depth-3 {
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Wrappers between the card and its depth layers must keep the 3D space, or the layers flatten. */
+  .tilt-card .preserve-3d { transform-style: preserve-3d; }
+  .tilt-card.is-tilting .depth-1 { transform: translateZ(18px); }
+  .tilt-card.is-tilting .depth-2 { transform: translateZ(34px); }
+  .tilt-card.is-tilting .depth-3 { transform: translateZ(50px); }
+  .tilt-glare {
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300;
+    background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.12), transparent 55%);
+  }
+  .tilt-card.is-tilting .tilt-glare {
+    @apply opacity-100;
+  }
+
+  /* ---------- Cursor ---------- */
+
+  .pointer-glow {
+    @apply pointer-events-none fixed left-0 top-0 -z-[5] h-[560px] w-[560px] rounded-full opacity-0 transition-opacity duration-500;
+    background: radial-gradient(circle, rgb(0 212 170 / 0.09), transparent 62%);
+  }
+  .pointer-ring {
+    @apply pointer-events-none fixed left-0 top-0 z-[70] h-6 w-6 rounded-full border border-accent/70 opacity-0;
+    transition: opacity 0.3s, width 0.2s, height 0.2s;
+  }
+
+  /* ---------- Flip card ---------- */
+
+  .flip-card { perspective: 1200px; }
+  .flip-inner {
+    @apply relative h-full w-full;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face {
+    @apply absolute inset-0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-back { transform: rotateY(180deg); }
+
+  /* ---------- Footer wave ---------- */
+
+  .wave-letter {
+    display: inline-block;
+    animation: wave 3s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+}
+
+@keyframes wave {
+  0%, 60%, 100% { transform: translateZ(0) rotateX(0); color: inherit; }
+  30% { transform: translateZ(60px) rotateX(28deg); color: #00d4aa; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wave-letter, .flip-inner, .tilt-card { animation: none !important; transition: none !important; }
 }
