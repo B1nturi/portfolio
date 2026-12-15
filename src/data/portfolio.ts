@@ -83,24 +83,44 @@ export const portfolio: PortfolioProfile = {
       title: 'Independent Software Developer',
       organization: 'Personal Projects & Open Source',
       location: 'Bangladesh',
-      period: '2022 — Present',
+      period: '2022 — 2025',
       highlights: [
         'Built and maintained full-stack applications using TypeScript, Node.js, Express, and relational and document databases.',
         'Developed Android applications in Java and explored applied AI through university projects.',
         'Worked across implementation, version control, testing, and deployment in independent project teams.',
       ],
       technologies: ['TypeScript', 'Node.js', 'Java', 'Python', 'SQL'],
-    },
+    },{
+      title: 'Software Developer',
+      organization: 'Mutual Apps',
+      location: 'Dhaka, Bangladesh',
+      period: '2025 — Present',
+      highlights: [
+        'Built and maintained full-stack applications using TypeScript, DotNet, Angular, and relational and document databases.',
+        'Developed Android applications in Java and explored applied AI through university projects.',
+        'Worked across implementation, version control, testing, and deployment in independent project teams.',
+      ],
+      technologies: ['TypeScript', 'Angular', 'DotNet', 'SQL'],
+    }
   ],
   education: [
     {
       qualification: 'BSc in Computer Science & Engineering',
-      institution: 'BRAC University',
+      institution: 'East West University',
       location: 'Dhaka, Bangladesh',
-      period: '2021 — Present',
+      period: '2021 — 2025',
       summary:
         'Coursework and project work in algorithms, databases, artificial intelligence, software engineering, operating systems, and computer networks.',
       coursework: ['Data Structures & Algorithms', 'Database Systems', 'Artificial Intelligence', 'Software Engineering'],
     },
+    {
+      qualification: 'MSc in Computer Science & Engineering',
+      institution: 'East West University',
+      location: 'Dhaka, Bangladesh',
+      period: '2026 — Present',
+      summary:
+        'Coursework and project work in artificial intelligence, machine learning, and data science.',
+      coursework: ['Machine Learning', 'Data Science', 'Artificial Intelligence'],
+    }
   ],
 };
